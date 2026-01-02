@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>آپلود آهنگ</title>
+</head>
+<body style="font-family:sans-serif; text-align:center; margin-top:50px;">
+  <h1>آپلود آهنگ</h1>
+  <input type="file" id="file" accept="audio/*">
+  <button onclick="upload()">آپلود</button>
+  <p id="status"></p>
+  <audio id="player" controls style="display:none; margin-top:20px;"></audio>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const storage = firebase.storage();
+
+    async function upload() {
+      const file = document.getElementById('file').files[0];
+      if (!file) return;
+      const ref = storage.ref().child('audio/' + Date.now() + '-' + file.name);
+      const task = ref.put(file);
+      task.on('state_changed', null, 
+        err => document.getElementById('status').textContent = 'خطا: ' + err.message,
+        async () => {
+          const url = await ref.getDownloadURL();
+          document.getElementById('status').textContent = 'آپلود کامل شد';
+          const player = document.getElementById('player');
+          player.src = url;
+          player.style.display = 'block';
+        }
+      );
+    }
+  </script>
+</body>
+</html>
